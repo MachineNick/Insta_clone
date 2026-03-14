@@ -4,16 +4,16 @@ class PostRepository {
   int _currentPage = 0;
   
   final List<String> _imagePool = [
-    'https://picsum.photos/400/400?random=1',
-    'https://picsum.photos/400/400?random=2',
-    'https://picsum.photos/400/400?random=3',
-    'https://picsum.photos/400/400?random=4',
-    'https://picsum.photos/400/400?random=5',
-    'https://picsum.photos/400/400?random=6',
-    'https://picsum.photos/400/400?random=7',
-    'https://picsum.photos/400/400?random=8',
-    'https://picsum.photos/400/400?random=9',
-    'https://picsum.photos/400/400?random=10',
+    'https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=400&h=400&fit=crop', // Royal Enfield
+    'https://images.unsplash.com/photo-1609630875171-b1321377ee65?w=400&h=400&fit=crop', // Motorcycle
+    'https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?w=400&h=400&fit=crop', // Classic bike
+    'https://images.unsplash.com/photo-1449426468159-d96dbf08f19f?w=400&h=400&fit=crop', // Vintage bike
+    'https://images.unsplash.com/photo-1558980664-769d59546b3d?w=400&h=400&fit=crop', // Motorcycle ride
+    'https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?w=400&h=400&fit=crop', // Bike detail
+    'https://images.unsplash.com/photo-1609630875171-b1321377ee65?w=400&h=400&fit=crop', // Royal Enfield style
+    'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=400&h=400&fit=crop', // Classic motorcycle
+    'https://images.unsplash.com/photo-1558980664-3a031cf67ea8?w=400&h=400&fit=crop', // Bike on road
+    'https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=400&h=400&fit=crop', // Royal Enfield bike
   ];
 
   final List<String> _avatarPool = [
@@ -75,14 +75,14 @@ class PostRepository {
 
   String _generateCaption(int index) {
     final captions = [
-      'Beautiful sunset 🌅',
-      'Adventure awaits! 🏔️',
-      'Living my best life ✨',
-      'Nature therapy 🌲',
-      'Chasing dreams 💫',
-      'Golden hour magic 🌞',
-      'Wanderlust vibes 🌍',
-      'Pure bliss 🦋',
+      'Bullet 350 love 🏍️',
+      'Continental GT vibes 🔥',
+      'Royal Enfield life ✨',
+      'Made like a gun 💪',
+      'Ride pure, ride free 🌲',
+      'Classic never dies 💫',
+      'Thump therapy 🌞',
+      'Born to ride 🦅',
     ];
     return captions[index % captions.length];
   }

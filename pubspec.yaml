@@ -60,6 +60,8 @@ flutter:
     - assets/ss-removebg-preview.png
     - assets/send.png
     - assets/pngegg.png
+    - assets/instagram_logo.png
+    - assets/transfer.png
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

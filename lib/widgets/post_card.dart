@@ -179,6 +179,13 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
           ),
           const SizedBox(width: 16),
           IconButton(
+            icon: Image.asset('assets/transfer.png', width: 24, height: 24),
+            onPressed: () => _showSnackbar('Reshare'),
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+          ),
+          const SizedBox(width: 16),
+          IconButton(
             icon: Image.asset('assets/share2.png', width: 24, height: 24),
             onPressed: () => _showSnackbar('Share'),
             padding: EdgeInsets.zero,
