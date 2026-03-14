@@ -128,25 +128,6 @@ PageView with synchronized indicators:
 - ✅ Stories tray with gradient borders
 - ✅ Snackbar feedback for unimplemented actions
 
-## 🎬 Recording Demo
-
-To record a demo:
-```bash
-# iOS Simulator
-xcrun simctl io booted recordVideo demo.mov
-
-# Android
-adb shell screenrecord /sdcard/demo.mp4
-adb pull /sdcard/demo.mp4
-```
-
-## 🔧 Performance Optimizations
-
-- Cached network images with memory/disk cache
-- Lazy loading with pagination
-- Efficient rebuilds with Consumer widgets
-- Disposed controllers to prevent memory leaks
-- BouncingScrollPhysics for native feel
 
 ## 📝 Notes
 
@@ -157,5 +138,4 @@ adb pull /sdcard/demo.mp4
 
 ---
 
-**Time Investment**: 8-10 hours
-**Focus Areas**: Visual fidelity, smooth interactions, clean architecture
+
