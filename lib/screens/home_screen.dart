@@ -52,9 +52,7 @@ class _HomeScreenState extends State<HomeScreen> {
             controller: _scrollController,
             physics: const BouncingScrollPhysics(),
             slivers: [
-              SliverToBoxAdapter(
-                child: StoriesBar(stories: provider.stories),
-              ),
+              SliverToBoxAdapter(child: StoriesBar(stories: provider.stories)),
               SliverList(
                 delegate: SliverChildBuilderDelegate(
                   (context, index) => PostCard(post: provider.posts[index]),
@@ -79,17 +77,19 @@ class _HomeScreenState extends State<HomeScreen> {
     return AppBar(
       backgroundColor: Colors.white,
       elevation: 0,
-      titleSpacing: 12,
-      title: Center(
-        child: Image.asset(
-          'assets/pngegg.png',
-          height: 32,
-          fit: BoxFit.contain,
-        ),
+      centerTitle: true,
+      title: Image.asset(
+        'assets/instagram_logo.png',
+        height: 50,
+        fit: BoxFit.contain,
       ),
       actions: [
         IconButton(
-          icon: const Icon(Icons.favorite_border, color: Colors.black, size: 27),
+          icon: const Icon(
+            Icons.favorite_border,
+            color: Colors.black,
+            size: 27,
+          ),
           onPressed: () => _showSnackbar('Notifications'),
           padding: const EdgeInsets.all(8),
         ),

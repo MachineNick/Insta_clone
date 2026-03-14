@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:shimmer/shimmer.dart';
 
 class ImageCarousel extends StatefulWidget {
   final List<String> imageUrls;
@@ -36,41 +37,9 @@ class _ImageCarouselState extends State<ImageCarousel> {
             onPageChanged: (index) => setState(() => _currentPage = index),
             itemCount: widget.imageUrls.length,
             itemBuilder: (context, index) {
-              return GestureDetector(
+              return _ZoomableImageItem(
+                imageUrl: widget.imageUrls[index],
                 onDoubleTap: () => widget.onDoubleTap(widget.imageUrls[index]),
-                child: _ZoomableImageWidget(
-                  imageUrl: widget.imageUrls[index],
-                  child: Container(
-                    width: double.infinity,
-                    height: 400,
-                    child: CachedNetworkImage(
-                      imageUrl: widget.imageUrls[index],
-                      fit: BoxFit.cover,
-                      width: double.infinity,
-                      height: 400,
-                      memCacheWidth: 400,
-                      memCacheHeight: 400,
-                      fadeInDuration: Duration.zero,
-                      placeholderFadeInDuration: Duration.zero,
-                      placeholder: (context, url) => Container(
-                        width: double.infinity,
-                        height: 400,
-                        color: Colors.grey[300],
-                        child: Center(
-                          child: CircularProgressIndicator(color: Colors.grey[600]),
-                        ),
-                      ),
-                      errorWidget: (context, url, error) => Container(
-                        width: double.infinity,
-                        height: 400,
-                        color: Colors.grey[300],
-                        child: Center(
-                          child: Icon(Icons.error, color: Colors.grey[600], size: 40),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
               );
             },
           ),
@@ -123,116 +92,138 @@ class _ImageCarouselState extends State<ImageCarousel> {
   }
 }
 
-class _ZoomableImageWidget extends StatefulWidget {
+class _ZoomableImageItem extends StatefulWidget {
   final String imageUrl;
-  final Widget child;
+  final VoidCallback onDoubleTap;
 
-  const _ZoomableImageWidget({
+  const _ZoomableImageItem({
     required this.imageUrl,
-    required this.child,
+    required this.onDoubleTap,
   });
 
   @override
-  State<_ZoomableImageWidget> createState() => _ZoomableImageWidgetState();
+  State<_ZoomableImageItem> createState() => _ZoomableImageItemState();
 }
 
-class _ZoomableImageWidgetState extends State<_ZoomableImageWidget>
+class _ZoomableImageItemState extends State<_ZoomableImageItem>
     with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _scaleAnimation;
-  late Animation<Offset> _positionAnimation;
+  final TransformationController _transformationController = TransformationController();
+  late AnimationController _animationController;
+  Animation<Matrix4>? _animation;
   
-  double _scale = 1.0;
-  Offset _position = Offset.zero;
-  bool _isZooming = false;
+  bool _isZoomed = false;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      duration: const Duration(milliseconds: 300),
+    _animationController = AnimationController(
       vsync: this,
+      duration: const Duration(milliseconds: 300),
     );
+    _transformationController.addListener(_onTransformChanged);
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _transformationController.removeListener(_onTransformChanged);
+    _transformationController.dispose();
+    _animationController.dispose();
     super.dispose();
   }
 
-  void _onScaleStart(ScaleStartDetails details) {
-    _controller.stop();
-    setState(() => _isZooming = true);
+  void _onTransformChanged() {
+    final scale = _transformationController.value.getMaxScaleOnAxis();
+    if (scale > 1.01 && !_isZoomed) {
+      setState(() => _isZoomed = true);
+    }
   }
 
-  void _onScaleUpdate(ScaleUpdateDetails details) {
-    setState(() {
-      _scale = details.scale.clamp(1.0, 5.0);
-      if (_scale > 1.0) {
-        _position = details.focalPoint - Offset(200, 200);
+  void _resetZoom() {
+    _animation = Matrix4Tween(
+      begin: _transformationController.value,
+      end: Matrix4.identity(),
+    ).animate(CurvedAnimation(
+      parent: _animationController,
+      curve: Curves.easeOut,
+    ));
+
+    _animation!.addListener(() {
+      _transformationController.value = _animation!.value;
+    });
+
+    _animationController.forward(from: 0).then((_) {
+      if (mounted) {
+        setState(() => _isZoomed = false);
       }
     });
-  }
-
-  void _onScaleEnd(ScaleEndDetails details) {
-    if (_scale > 1.0) {
-      _scaleAnimation = Tween<double>(begin: _scale, end: 1.0)
-          .animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
-      _positionAnimation = Tween<Offset>(begin: _position, end: Offset.zero)
-          .animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
-      
-      _controller.forward(from: 0).then((_) {
-        setState(() {
-          _scale = 1.0;
-          _position = Offset.zero;
-          _isZooming = false;
-        });
-      });
-    } else {
-      setState(() => _isZooming = false);
-    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        widget.child,
-        if (_isZooming)
-          Positioned.fill(
-            child: Container(
-              color: Colors.black.withOpacity(0.8),
-              child: Center(
-                child: AnimatedBuilder(
-                  animation: _controller,
-                  builder: (context, child) {
-                    final scale = _controller.isAnimating ? _scaleAnimation.value : _scale;
-                    final position = _controller.isAnimating ? _positionAnimation.value : _position;
-                    
-                    return Transform.translate(
-                      offset: position,
-                      child: Transform.scale(
-                        scale: scale,
-                        child: GestureDetector(
-                          onScaleStart: _onScaleStart,
-                          onScaleUpdate: _onScaleUpdate,
-                          onScaleEnd: _onScaleEnd,
-                          child: widget.child,
-                        ),
-                      ),
-                    );
-                  },
+        GestureDetector(
+          onDoubleTap: widget.onDoubleTap,
+          child: Container(
+            width: double.infinity,
+            height: 400,
+            color: Colors.transparent,
+            child: CachedNetworkImage(
+              imageUrl: widget.imageUrl,
+              fit: BoxFit.cover,
+              width: double.infinity,
+              height: 400,
+              memCacheWidth: 400,
+              memCacheHeight: 400,
+              fadeInDuration: Duration.zero,
+              placeholderFadeInDuration: Duration.zero,
+              placeholder: (context, url) => Shimmer.fromColors(
+                baseColor: Colors.grey[300]!,
+                highlightColor: Colors.grey[100]!,
+                child: Container(
+                  width: double.infinity,
+                  height: 400,
+                  color: Colors.white,
+                ),
+              ),
+              errorWidget: (context, url, error) => Container(
+                width: double.infinity,
+                height: 400,
+                color: Colors.grey[300],
+                child: Center(
+                  child: Icon(Icons.error, color: Colors.grey[600], size: 40),
                 ),
               ),
             ),
           ),
-        if (!_isZooming)
+        ),
+        if (_isZoomed)
           Positioned.fill(
             child: GestureDetector(
-              onScaleStart: _onScaleStart,
-              onScaleUpdate: _onScaleUpdate,
-              onScaleEnd: _onScaleEnd,
+              onDoubleTap: _resetZoom,
+              child: Container(
+                color: Colors.black.withOpacity(0.95),
+                child: InteractiveViewer(
+                  transformationController: _transformationController,
+                  minScale: 1.0,
+                  maxScale: 5.0,
+                  onInteractionEnd: (details) => _resetZoom(),
+                  child: Center(
+                    child: CachedNetworkImage(
+                      imageUrl: widget.imageUrl,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        if (!_isZoomed)
+          Positioned.fill(
+            child: InteractiveViewer(
+              transformationController: _transformationController,
+              minScale: 1.0,
+              maxScale: 5.0,
               child: Container(color: Colors.transparent),
             ),
           ),

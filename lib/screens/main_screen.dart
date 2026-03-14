@@ -100,7 +100,9 @@ class SearchScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Search')),
+      appBar: AppBar(
+        title: Image.asset('assets/instagram_logo.png', height: 40),
+      ),
       body: const Center(child: Text('Search Screen')),
     );
   }
@@ -112,7 +114,9 @@ class ReelsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Reels')),
+      appBar: AppBar(
+        title: Image.asset('assets/instagram_logo.png', height: 40),
+      ),
       body: const Center(child: Text('Reels Screen')),
     );
   }
@@ -124,7 +128,9 @@ class MessagesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Messages')),
+      appBar: AppBar(
+        title: Image.asset('assets/instagram_logo.png', height: 40),
+      ),
       body: const Center(child: Text('Messages Screen')),
     );
   }
